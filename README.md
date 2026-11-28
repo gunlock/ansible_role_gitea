@@ -1,4 +1,4 @@
-# Ansible role: hardened Gitea
+# Ansible role
 
 Installs and configures [Gitea](https://about.gitea.com) from the official release binary, with
 defaults chosen for a private instance. It is an independently maintained, hardened derivative of
@@ -24,13 +24,13 @@ upstream but are not tested here.
 
 ## Required variables
 
-| variable | description |
-| -------- | ----------- |
-| `gitea_version` | _(none, required)_ | Exact release to install, e.g. `28.4.0`. |
-| `gitea_allow_latest` | `false` | Accept `gitea_version: latest`. |
-| `gitea_root_url` | `https://{{ gitea_fqdn }}/` | Root URL used to access your web app. Must be `https://` unless `gitea_allow_insecure_http` is set. |
-| `gitea_allow_insecure_http` | `false` | Allow a non-HTTPS root URL or a non-loopback plain-HTTP listener. |
-| `gitea_users` | At least one entry with `admin: true` while registration is open (see [local gitea Users](#local-gitea-users)). |
+| variable                    | description                                                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `gitea_version`             | _(none, required)_                                                                                              | Exact release to install, e.g. `28.4.0`.                                                            |
+| `gitea_allow_latest`        | `false`                                                                                                         | Accept `gitea_version: latest`.                                                                     |
+| `gitea_root_url`            | `https://{{ gitea_fqdn }}/`                                                                                     | Root URL used to access your web app. Must be `https://` unless `gitea_allow_insecure_http` is set. |
+| `gitea_allow_insecure_http` | `false`                                                                                                         | Allow a non-HTTPS root URL or a non-loopback plain-HTTP listener.                                   |
+| `gitea_users`               | At least one entry with `admin: true` while registration is open (see [local gitea Users](#local-gitea-users)). |
 
 ## Example: private instance behind a VPN or reverse proxy
 
@@ -58,7 +58,7 @@ reverse proxy) is configured separately.
     gitea_users:
       - name: "alice"
         email: "alice@example.com"
-        password: "{{ vault_gitea_admin_password }}"   # keep this in Ansible Vault
+        password: "{{ vault_gitea_admin_password }}" # keep this in Ansible Vault
         admin: true
 ```
 
@@ -112,31 +112,31 @@ Here is a deeper insight into the variables of this gitea role. For the exact fu
 
 ### gitea update
 
-| variable name             | default value                              | description                                                                                                            |
-| ------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `gitea_version`           | `latest`                                   | Define either the exact release to install _(eg. `1.16.0`)_ or use `latest` _(default)_ to install the latest release. |
-| `gitea_version_check`     | `true`                                     | Check if installed version != `gitea_version` before initiating binary download                                        |
-| `gitea_gpg_key_file` | `gitea-release-key.asc` | Armored public key that release signatures are verified against. |
-| `gitea_backup_on_upgrade` | `false`                                    | Optionally a backup can be created with every update of gitea.                                                         |
-| `gitea_backup_location`   | `{{ gitea_home }}/backups/`                | Where to store the gitea backup if one is created with this role.                                                      |
-| `gitea_backup_scheduled`  | `false`                                    | Set systemd service and timer units to do gitea backup.                                                                |
-| `gitea_no_log` | `true` | Hide secrets and passwords from Ansible output. |
+| variable name             | default value               | description                                                                                                            |
+| ------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `gitea_version`           | `latest`                    | Define either the exact release to install _(eg. `1.16.0`)_ or use `latest` _(default)_ to install the latest release. |
+| `gitea_version_check`     | `true`                      | Check if installed version != `gitea_version` before initiating binary download                                        |
+| `gitea_gpg_key_file`      | `gitea-release-key.asc`     | Armored public key that release signatures are verified against.                                                       |
+| `gitea_backup_on_upgrade` | `false`                     | Optionally a backup can be created with every update of gitea.                                                         |
+| `gitea_backup_location`   | `{{ gitea_home }}/backups/` | Where to store the gitea backup if one is created with this role.                                                      |
+| `gitea_backup_scheduled`  | `false`                     | Set systemd service and timer units to do gitea backup.                                                                |
+| `gitea_no_log`            | `true`                      | Hide secrets and passwords from Ansible output.                                                                        |
 
 ### gitea in the linux world
 
-| variable name                        | default value            | description                                                                                     |
-| ------------------------------------ | ------------------------ | ----------------------------------------------------------------------------------------------- |
-| `gitea_group`                        | `gitea`                  | Primary UNIX group used by Gitea                                                                |
-| `gitea_groups`                       | null                     | Optionally a list of secondary UNIX groups used by Gitea                                        |
-| `gitea_home`                         | `/var/lib/gitea`         | Base directory to work                                                                          |
-| `gitea_user_home`                    | `{{ gitea_home }}`       | home of gitea user                                                                              |
-| `gitea_executable_path`              | `/usr/local/bin/gitea`   | Path for gitea executable                                                                       |
-| `gitea_configuration_path`           | `/etc/gitea`             | Where to put the gitea.ini config                                                               |
-| `gitea_shell`                        | `/bin/false`             | UNIX shell used by gitea. Set it to `/bin/bash` if you don't use the gitea built-in ssh server. |
-| `gitea_systemd_cap_net_bind_service` | `false`                  | Adds `AmbientCapabilities=CAP_NET_BIND_SERVICE` to systemd service file                         |
-| `gitea_systemd_hardening_enable` | `true` | Apply the systemd sandbox settings. |
-| `gitea_systemd_after` | `[]` | Units the service starts after and pulls in, e.g. the unit that brings up a VPN interface. |
-| `gitea_systemd_ip_allow` | `[]` | When set, the only peers the service may exchange network traffic with (systemd `IPAddressAllow` syntax). |
+| variable name                        | default value          | description                                                                                               |
+| ------------------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| `gitea_group`                        | `gitea`                | Primary UNIX group used by Gitea                                                                          |
+| `gitea_groups`                       | null                   | Optionally a list of secondary UNIX groups used by Gitea                                                  |
+| `gitea_home`                         | `/var/lib/gitea`       | Base directory to work                                                                                    |
+| `gitea_user_home`                    | `{{ gitea_home }}`     | home of gitea user                                                                                        |
+| `gitea_executable_path`              | `/usr/local/bin/gitea` | Path for gitea executable                                                                                 |
+| `gitea_configuration_path`           | `/etc/gitea`           | Where to put the gitea.ini config                                                                         |
+| `gitea_shell`                        | `/bin/false`           | UNIX shell used by gitea. Set it to `/bin/bash` if you don't use the gitea built-in ssh server.           |
+| `gitea_systemd_cap_net_bind_service` | `false`                | Adds `AmbientCapabilities=CAP_NET_BIND_SERVICE` to systemd service file                                   |
+| `gitea_systemd_hardening_enable`     | `true`                 | Apply the systemd sandbox settings.                                                                       |
+| `gitea_systemd_after`                | `[]`                   | Units the service starts after and pulls in, e.g. the unit that brings up a VPN interface.                |
+| `gitea_systemd_ip_allow`             | `[]`                   | When set, the only peers the service may exchange network traffic with (systemd `IPAddressAllow` syntax). |
 
 ### Overall ([DEFAULT](https://docs.gitea.com/administration/config-cheat-sheet#overall-default))
 
@@ -155,7 +155,7 @@ Here is a deeper insight into the variables of this gitea role. For the exact fu
 | `gitea_default_private`         | `last`                   | Default private when creating a new repository. [`last`, `private`, `public`]                               |
 | `gitea_default_repo_units`      | _(see defaults)_         | Comma separated list of default repo units. See official docs for more                                      |
 | `gitea_disabled_repo_units`     |                          | Comma separated list of globally disabled repo units.                                                       |
-| `gitea_disable_http_git` | `true` | Disable git over HTTP(S). Set to `false` for token-based HTTPS access or LFS. |
+| `gitea_disable_http_git`        | `true`                   | Disable git over HTTP(S). Set to `false` for token-based HTTPS access or LFS.                               |
 | `gitea_disable_stars`           | `false`                  | Disable stars feature.                                                                                      |
 | `gitea_enable_push_create_org`  | `false`                  | Allow users to push local repositories to Gitea and have them automatically created for an org.             |
 | `gitea_enable_push_create_user` | `false`                  | Allow users to push local repositories to Gitea and have them automatically created for an user.            |
@@ -204,12 +204,12 @@ Here is a deeper insight into the variables of this gitea role. For the exact fu
 
 ### UI ([ui](https://docs.gitea.com/administration/config-cheat-sheet#ui-ui))
 
-| variable name           | default value                                        | description                                                                                         |
-| ----------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `gitea_show_user_email` | `false`                                              | Do you want to display email addresses ? (true/false)                                               |
-| `gitea_theme_default` | `gitea-auto` | Default theme |
-| `gitea_themes` | `gitea-auto,gitea-light,gitea-dark` | List of enabled themes |
-| `gitea_ui_extra_config` |                                                      | you can use this variable to pass additional config parameters in the `[ui]` section of the config. |
+| variable name           | default value                       | description                                                                                         |
+| ----------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `gitea_show_user_email` | `false`                             | Do you want to display email addresses ? (true/false)                                               |
+| `gitea_theme_default`   | `gitea-auto`                        | Default theme                                                                                       |
+| `gitea_themes`          | `gitea-auto,gitea-light,gitea-dark` | List of enabled themes                                                                              |
+| `gitea_ui_extra_config` |                                     | you can use this variable to pass additional config parameters in the `[ui]` section of the config. |
 
 ### UI - Meta ([ui.meta](https://docs.gitea.com/administration/config-cheat-sheet#ui---metadata-uimeta))
 
@@ -222,50 +222,50 @@ Here is a deeper insight into the variables of this gitea role. For the exact fu
 
 ### Server ([server](https://docs.gitea.com/administration/config-cheat-sheet#server-server))
 
-| variable name               | default value                           | description                                                                                                                             |
-| --------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `gitea_protocol`            | `http`                                  | Listening protocol [http, https, fcgi, unix, fcgi+unix]                                                                                 |
-| `gitea_http_domain`         | `{{ gitea_fqdn }}` which is `localhost` | Domain name of this server.                                                                                                             |
-| `gitea_root_url`            | `http://{{ gitea_fqdn }}:3000`          | Root URL used to access your web app (full URL)                                                                                         |
-| `gitea_http_listen`         | `127.0.0.1`                             | HTTP listen address                                                                                                                     |
-| `gitea_http_port`           | `3000`                                  | Bind port _(redirect from `80` will be activated if value is `443`)_                                                                    |
-| `gitea_start_ssh`           | `true`                                  | When enabled, use the built-in SSH server.                                                                                              |
-| `gitea_ssh_domain`          | `{{ gitea_fqdn }} `                     | Domain name of this server, used for displayed clone URL                                                                                |
-| `gitea_ssh_port`            | `2222`                                  | SSH port displayed in clone URL.                                                                                                        |
-| `gitea_ssh_listen` | `127.0.0.1` | Listen address for the built-in SSH server. |
-| `gitea_ssh_server_ciphers` | _(see defaults)_ | Ciphers offered by the built-in SSH server. |
-| `gitea_ssh_server_key_exchanges` | _(see defaults)_ | Key exchanges offered by the built-in SSH server. |
-| `gitea_ssh_server_macs` | _(see defaults)_ | MACs offered by the built-in SSH server. |
-| `gitea_offline_mode`        | `true`                                  | Disables use of CDN for static files and Gravatar for profile pictures. (true/false)                                                    |
-| `gitea_landing_page`        | `home`                                  | Landing page for unauthenticated users                                                                                                  |
-| `gitea_lfs_server_enabled`  | `false`                                 | Enable GIT-LFS Support _(git large file storage: [git-lfs](https://git-lfs.github.com/))_.                                              |
-| `gitea_lfs_jwt_secret`      |                                         | LFS authentication secret. Can be generated with `gitea generate secret JWT_SECRET`. Will be autogenerated if not defined               |
-| `gitea_redirect_other_port` | `false`                                 | If true and `gitea_protocol` is https, allows redirecting http requests on `gitea_port_to_redirect` to the https port Gitea listens on. |
-| `gitea_port_to_redirect`    | `80`                                    | Port for the http redirection service to listen on, if enabled                                                                          |
-| `gitea_enable_tls_certs`    | `false`                                 | Write TLS Cert and Key Path to config file                                                                                              |
-| `gitea_tls_cert_file`       | `https/cert.pem`                        | Cert file path used for HTTPS.                                                                                                          |
-| `gitea_tls_key_file`        | `https/key.pem`                         | Key file path used for HTTPS.                                                                                                           |
-| `gitea_enable_acme`         | `false`                                 | Flag to enable automatic certificate management via an ACME capable CA Server. _(default is letsencrypt)_                               |
-| `gitea_acme_url`            |                                         | The CA’s ACME directory URL                                                                                                             |
-| `gitea_acme_accepttos`      | `false`                                 | This is an explicit check that you accept the terms of service of the ACME provider.                                                    |
-| `gitea_acme_directory`      | `https`                                 | Directory that the certificate manager will use to cache information such as certs and private keys.                                    |
-| `gitea_acme_email`          |                                         | Email used for the ACME registration                                                                                                    |
-| `gitea_acme_ca_root`        |                                         | The CA’s root certificate. If left empty, it defaults to using the system’s trust chain.                                                |
-| `gitea_server_extra_config` |                                         | you can use this variable to pass additional config parameters in the `[server]` section of the config.                                 |
+| variable name                    | default value                           | description                                                                                                                             |
+| -------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `gitea_protocol`                 | `http`                                  | Listening protocol [http, https, fcgi, unix, fcgi+unix]                                                                                 |
+| `gitea_http_domain`              | `{{ gitea_fqdn }}` which is `localhost` | Domain name of this server.                                                                                                             |
+| `gitea_root_url`                 | `http://{{ gitea_fqdn }}:3000`          | Root URL used to access your web app (full URL)                                                                                         |
+| `gitea_http_listen`              | `127.0.0.1`                             | HTTP listen address                                                                                                                     |
+| `gitea_http_port`                | `3000`                                  | Bind port _(redirect from `80` will be activated if value is `443`)_                                                                    |
+| `gitea_start_ssh`                | `true`                                  | When enabled, use the built-in SSH server.                                                                                              |
+| `gitea_ssh_domain`               | `{{ gitea_fqdn }} `                     | Domain name of this server, used for displayed clone URL                                                                                |
+| `gitea_ssh_port`                 | `2222`                                  | SSH port displayed in clone URL.                                                                                                        |
+| `gitea_ssh_listen`               | `127.0.0.1`                             | Listen address for the built-in SSH server.                                                                                             |
+| `gitea_ssh_server_ciphers`       | _(see defaults)_                        | Ciphers offered by the built-in SSH server.                                                                                             |
+| `gitea_ssh_server_key_exchanges` | _(see defaults)_                        | Key exchanges offered by the built-in SSH server.                                                                                       |
+| `gitea_ssh_server_macs`          | _(see defaults)_                        | MACs offered by the built-in SSH server.                                                                                                |
+| `gitea_offline_mode`             | `true`                                  | Disables use of CDN for static files and Gravatar for profile pictures. (true/false)                                                    |
+| `gitea_landing_page`             | `home`                                  | Landing page for unauthenticated users                                                                                                  |
+| `gitea_lfs_server_enabled`       | `false`                                 | Enable GIT-LFS Support _(git large file storage: [git-lfs](https://git-lfs.github.com/))_.                                              |
+| `gitea_lfs_jwt_secret`           |                                         | LFS authentication secret. Can be generated with `gitea generate secret JWT_SECRET`. Will be autogenerated if not defined               |
+| `gitea_redirect_other_port`      | `false`                                 | If true and `gitea_protocol` is https, allows redirecting http requests on `gitea_port_to_redirect` to the https port Gitea listens on. |
+| `gitea_port_to_redirect`         | `80`                                    | Port for the http redirection service to listen on, if enabled                                                                          |
+| `gitea_enable_tls_certs`         | `false`                                 | Write TLS Cert and Key Path to config file                                                                                              |
+| `gitea_tls_cert_file`            | `https/cert.pem`                        | Cert file path used for HTTPS.                                                                                                          |
+| `gitea_tls_key_file`             | `https/key.pem`                         | Key file path used for HTTPS.                                                                                                           |
+| `gitea_enable_acme`              | `false`                                 | Flag to enable automatic certificate management via an ACME capable CA Server. _(default is letsencrypt)_                               |
+| `gitea_acme_url`                 |                                         | The CA’s ACME directory URL                                                                                                             |
+| `gitea_acme_accepttos`           | `false`                                 | This is an explicit check that you accept the terms of service of the ACME provider.                                                    |
+| `gitea_acme_directory`           | `https`                                 | Directory that the certificate manager will use to cache information such as certs and private keys.                                    |
+| `gitea_acme_email`               |                                         | Email used for the ACME registration                                                                                                    |
+| `gitea_acme_ca_root`             |                                         | The CA’s root certificate. If left empty, it defaults to using the system’s trust chain.                                                |
+| `gitea_server_extra_config`      |                                         | you can use this variable to pass additional config parameters in the `[server]` section of the config.                                 |
 
 ### Database ([database](https://docs.gitea.com/administration/config-cheat-sheet#database-database))
 
-| variable name                 | default value                    | description                                                                                                                                                                                               |
-| ----------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gitea_db_type`               | `sqlite3`                        | The database type in use `[mysql, postgres, mssql, sqlite3]`.                                                                                                                                             |
-| `gitea_db_host` | `127.0.0.1:3306` | Database host and port, or absolute path of a unix socket. Not used with sqlite3. |
-| `gitea_db_name` | `gitea` | Database name. Not used with sqlite3. |
-| `gitea_db_user`               | `gitea`                          | Database username                                                                                                                                                                                         |
-| `gitea_db_password` | _(empty)_ | Database password. Required unless the type is sqlite3. |
-| `gitea_db_ssl` | `true` (mysql) / `require` (others) | TLS mode for the database connection. |
-| `gitea_db_path`               | `{{ gitea_home }}/data/gitea.db` | DB path, if you use `sqlite3`.                                                                                                                                                                            |
-| `gitea_db_log_sql`            | `false`                          | Log the executed SQL.                                                                                                                                                                                     |
-| `gitea_database_extra_config` |                                  | you can use this variable to pass additional config parameters in the `[database]` section of the config.                                                                                                 |
+| variable name                 | default value                       | description                                                                                               |
+| ----------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `gitea_db_type`               | `sqlite3`                           | The database type in use `[mysql, postgres, mssql, sqlite3]`.                                             |
+| `gitea_db_host`               | `127.0.0.1:3306`                    | Database host and port, or absolute path of a unix socket. Not used with sqlite3.                         |
+| `gitea_db_name`               | `gitea`                             | Database name. Not used with sqlite3.                                                                     |
+| `gitea_db_user`               | `gitea`                             | Database username                                                                                         |
+| `gitea_db_password`           | _(empty)_                           | Database password. Required unless the type is sqlite3.                                                   |
+| `gitea_db_ssl`                | `true` (mysql) / `require` (others) | TLS mode for the database connection.                                                                     |
+| `gitea_db_path`               | `{{ gitea_home }}/data/gitea.db`    | DB path, if you use `sqlite3`.                                                                            |
+| `gitea_db_log_sql`            | `false`                             | Log the executed SQL.                                                                                     |
+| `gitea_database_extra_config` |                                     | you can use this variable to pass additional config parameters in the `[database]` section of the config. |
 
 ### Indexer ([indexer](https://docs.gitea.com/administration/config-cheat-sheet#indexer-indexer))
 
@@ -283,16 +283,16 @@ Here is a deeper insight into the variables of this gitea role. For the exact fu
 
 ### Security ([security](https://docs.gitea.com/administration/config-cheat-sheet#security-security))
 
-| variable name                 | default value | description                                                                                               |
-| ----------------------------- | ------------- | --------------------------------------------------------------------------------------------------------- |
-| `gitea_secret_key`            |               | Global secret key. Will be autogenerated if not defined. Should be unique.                                |
-| `gitea_disable_git_hooks`     | `true`        | Set to false to enable users with git hook privilege to create custom git hooks. Can be dangerous.        |
-| `gitea_disable_webhooks`      | `false`       | Set to true to disable webhooks feature.                                                                  |
-| `gitea_internal_token`        |               | Internal API token. Will be autogenerated if not defined. Should be unique.                               |
-| `gitea_password_check_pwn` | `true` | Check [HaveIBeenPwned](https://haveibeenpwned.com/Passwords) to see if a password has been exposed. Needs outbound HTTPS. |
-| `gitea_min_password_length` | `12` | Minimum password length. |
-| `gitea_password_complexity` | `lower,upper,digit` | Required character classes. |
-| `gitea_security_extra_config` |               | you can use this variable to pass additional config parameters in the `[security]` section of the config. |
+| variable name                 | default value       | description                                                                                                               |
+| ----------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `gitea_secret_key`            |                     | Global secret key. Will be autogenerated if not defined. Should be unique.                                                |
+| `gitea_disable_git_hooks`     | `true`              | Set to false to enable users with git hook privilege to create custom git hooks. Can be dangerous.                        |
+| `gitea_disable_webhooks`      | `false`             | Set to true to disable webhooks feature.                                                                                  |
+| `gitea_internal_token`        |                     | Internal API token. Will be autogenerated if not defined. Should be unique.                                               |
+| `gitea_password_check_pwn`    | `true`              | Check [HaveIBeenPwned](https://haveibeenpwned.com/Passwords) to see if a password has been exposed. Needs outbound HTTPS. |
+| `gitea_min_password_length`   | `12`                | Minimum password length.                                                                                                  |
+| `gitea_password_complexity`   | `lower,upper,digit` | Required character classes.                                                                                               |
+| `gitea_security_extra_config` |                     | you can use this variable to pass additional config parameters in the `[security]` section of the config.                 |
 
 ### Service ([service](https://docs.gitea.com/administration/config-cheat-sheet#service-service))
 
@@ -308,7 +308,7 @@ Here is a deeper insight into the variables of this gitea role. For the exact fu
 | `gitea_enable_notify_mail`                | `false`       | Enable this to send e-mail to watchers of a repository when something happens, like creating issues (true/false)              |
 | `gitea_auto_watch_new_repos`              | `true`        | Enable this to let all organisation users watch new repos when they are created (true/false)                                  |
 | `gitea_auto_watch_on_changes`             | `true`        | Enable this to make users watch a repository after their first commit to it (true/false)                                      |
-| `gitea_register_manual_confirm` | `true` | New registrations need approval by an administrator. Requires `gitea_register_email_confirm` to be false. |
+| `gitea_register_manual_confirm`           | `true`        | New registrations need approval by an administrator. Requires `gitea_register_email_confirm` to be false.                     |
 | `gitea_default_allow_create_organization` | `false`       | Allow new users to create organizations by default (true/false)                                                               |
 | `gitea_email_domain_allowlist`            |               | If non-empty, comma separated list of domain names that can only be used to register on this instance, wildcard is supported. |
 | `gitea_default_user_visibility`           | `public`      | Set default visibility mode for users, either "public", "limited" or "private".                                               |
@@ -341,12 +341,12 @@ Here is a deeper insight into the variables of this gitea role. For the exact fu
 
 ### Session ([session](https://docs.gitea.com/administration/config-cheat-sheet#session-session))
 
-| variable name                | default value | description                                                                                              |
-| ---------------------------- | ------------- | -------------------------------------------------------------------------------------------------------- |
-| `gitea_session_provider`     | `file`        | Session engine provider                                                                                  |
-| `gitea_session_provider_config` | `{{ gitea_home }}/data/sessions` | Provider configuration (path for the file provider). |
-| `gitea_session_cookie_secure` | `true` | Send the session cookie over HTTPS only. |
-| `gitea_session_extra_config` |               | you can use this variable to pass additional config parameters in the `[session]` section of the config. |
+| variable name                   | default value                    | description                                                                                              |
+| ------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `gitea_session_provider`        | `file`                           | Session engine provider                                                                                  |
+| `gitea_session_provider_config` | `{{ gitea_home }}/data/sessions` | Provider configuration (path for the file provider).                                                     |
+| `gitea_session_cookie_secure`   | `true`                           | Send the session cookie over HTTPS only.                                                                 |
+| `gitea_session_extra_config`    |                                  | you can use this variable to pass additional config parameters in the `[session]` section of the config. |
 
 ### Picture ([picture](https://docs.gitea.com/administration/config-cheat-sheet#picture-picture))
 
@@ -423,7 +423,7 @@ Here is a deeper insight into the variables of this gitea role. For the exact fu
 
 | variable name                                | default value | description                                          |
 | -------------------------------------------- | ------------- | ---------------------------------------------------- |
-| `gitea_other_show_footer_version` | `false` | Show Gitea and Go version information in the footer. |
+| `gitea_other_show_footer_version`            | `false`       | Show Gitea and Go version information in the footer. |
 | `gitea_other_show_footer_template_load_time` | `true`        | Show time of template execution in the footer.       |
 | `gitea_other_enable_sitemap`                 | `true`        | Generate sitemap.                                    |
 | `gitea_other_enable_feed`                    | `true`        | Enable/Disable RSS/Atom feed.                        |
@@ -453,15 +453,15 @@ As this will only deploy config files, fail2ban already has to be installed or o
 Accounts are created with the Gitea command line before the service is first started. While
 registration is open, the role fails unless an administrator exists afterwards.
 
-| variable      | option                 | description                                   |
-| ------------- | ---------------------- | --------------------------------------------- |
-| `gitea_users` |                        | list of accounts to create or remove          |
-|               | `name`                 | username                                      |
-|               | `password`             | user for local git user                       |
-|               | `email`                | email for local git user                      |
-|               | `admin`                | give user admin permissions                   |
+| variable      | option                 | description                                             |
+| ------------- | ---------------------- | ------------------------------------------------------- |
+| `gitea_users` |                        | list of accounts to create or remove                    |
+|               | `name`                 | username                                                |
+|               | `password`             | user for local git user                                 |
+|               | `email`                | email for local git user                                |
+|               | `admin`                | give user admin permissions                             |
 |               | `must_change_password` | force a password change at first login (default `true`) |
-|               | `state`                | set to `absent` to delete user                |
+|               | `state`                | set to `absent` to delete user                          |
 
 ## Requirements
 
