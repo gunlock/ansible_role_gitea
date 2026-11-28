@@ -11,11 +11,11 @@
   become: true
   ansible.builtin.systemd_service:
     daemon_reload: true
-  when: ansible_service_mgr == "systemd"
+  when: ansible_facts['service_mgr'] == "systemd"
 
 - name: "Systemctl restart fail2ban"
   become: true
   ansible.builtin.systemd_service:
     name: fail2ban
     state: restarted
-  when: ansible_service_mgr == "systemd"
+  when: ansible_facts['service_mgr'] == "systemd"

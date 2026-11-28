@@ -13,7 +13,7 @@
       ansible.builtin.systemd_service:
         name: "gitea.service"
         state: "stopped"
-      when: ansible_service_mgr == "systemd"
+      when: ansible_facts['service_mgr'] == "systemd"
 
     - name: "Create backup directory"
       become: true
@@ -45,7 +45,7 @@
       ansible.builtin.systemd_service:
         name: "gitea.service"
         state: "started"
-      when: ansible_service_mgr == "systemd"
+      when: ansible_facts['service_mgr'] == "systemd"
 
     - name: Print updating error and cancel
       ansible.builtin.fail:

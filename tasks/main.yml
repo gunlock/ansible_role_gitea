@@ -53,7 +53,7 @@
 - name: Setup gitea systemd service
   ansible.builtin.include_tasks:
     file: "install_systemd.yml"
-  when: ansible_service_mgr == "systemd"
+  when: ansible_facts['service_mgr'] == "systemd"
 
 - name: Create or update gitea secret files
   ansible.builtin.include_tasks:
