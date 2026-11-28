@@ -1,0 +1,327 @@
+---
+# gitea version
+# Set an exact release, for example "28.4.0". The role refuses to run without one.
+# 'latest' is accepted only together with 'gitea_allow_latest: true'.
+gitea_version: ""
+gitea_allow_latest: false
+gitea_version_check: true
+# Armored public key used to verify release signatures. The bundled file is the
+# Gitea release key 7C9E68152594688862D62AF62D9AE806EC1592E2 (Teabot <teabot@gitea.io>).
+gitea_gpg_key_file: "gitea-release-key.asc"
+gitea_backup_on_upgrade: false
+gitea_backup_location: "{{ gitea_home }}/backups/"
+# with systemd timer
+gitea_backup_scheduled: false
+gitea_backup_scheduled_calendar: daily
+# gitea_backup_scheduled_calendar: weekly
+
+# gitea in the linux world
+gitea_group: "gitea"
+# gitea_groups: []  # Optional a list of groups user gitea will be added to
+gitea_home: "/var/lib/gitea"
+gitea_user_home: "{{ gitea_home }}"
+gitea_executable_path: "/usr/local/bin/gitea"
+gitea_configuration_path: "/etc/gitea"
+gitea_shell: "/bin/false"
+gitea_systemd_cap_net_bind_service: false
+
+# Hide secrets, passwords and tokens from Ansible output and logs.
+# Set to false only while debugging a failing secret or user task.
+gitea_no_log: true
+
+# optional users on gitea instance
+# 'must_change_password' defaults to true and 'admin' to false when omitted.
+gitea_users: []
+# example of entry
+#  - name: johndoe
+#    password: verysecret
+#    email: "johndoe@example.com"
+#    admin: false
+#    must_change_password: true
+#    state: present
+
+# Overall (DEFAULT)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#overall-default
+gitea_app_name: "Gitea"
+gitea_user: "gitea"
+gitea_run_mode: "prod"
+gitea_fqdn: "localhost"
+
+# Repository (repository)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#repository-repository
+gitea_default_branch: "main"
+gitea_default_private: "last"
+gitea_default_repo_units: "repo.code,repo.releases,repo.issues,repo.pulls,repo.wiki,repo.projects"
+gitea_disabled_repo_units: ""
+# Git over HTTP(S) is off; clone and push use SSH keys. Set to false to allow
+# token-based HTTPS access (also needed for LFS).
+gitea_disable_http_git: true
+gitea_disable_stars: false
+gitea_enable_push_create_org: false
+gitea_enable_push_create_user: false
+gitea_force_private: false
+gitea_user_repo_limit: "-1"
+gitea_repository_root: "{{ gitea_home }}/repos"
+gitea_repository_extra_config: ""
+
+# Repository - Upload (repository.upload)
+# -> https://docs.gitea.io/en-us/administration/config-cheat-sheet/#repository---upload-repositoryupload
+gitea_repository_upload_enabled: true
+gitea_repository_upload_max_size: 4
+gitea_repository_upload_extra_config: ""
+
+# Repository - Signing (repository.signing)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#repository---signing-repositorysigning
+gitea_enable_repo_signing_options: false
+gitea_repo_signing_key: "default"
+gitea_repo_signing_name: ""
+gitea_repo_signing_email: ""
+gitea_repo_initial_commit: "always"
+gitea_repo_default_trust_model: "collaborator"
+gitea_repo_wiki: "never"
+gitea_repo_crud_actions: "pubkey, twofa, parentsigned"
+gitea_repo_merges: " pubkey, twofa, basesigned, commitssigned"
+gitea_enable_repo_signing_extra_config: ""
+
+# CORS (cors)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#cors-cors
+gitea_enable_cors: false
+gitea_cors_scheme: "http"
+gitea_cors_allow_domain: "*"
+gitea_cors_allow_subdomain: false
+gitea_cors_methods: "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS"
+gitea_cors_max_age: "10m"
+gitea_cors_allow_credentials: false
+gitea_cors_headers: "Content-Type,User-Agent"
+gitea_cors_x_frame_options: "SAMEORIGIN"
+gitea_cors_extra_config: ""
+
+# UI (ui)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#ui-ui
+gitea_show_user_email: false
+gitea_theme_default: "gitea-auto"
+gitea_themes: "gitea-auto,gitea-light,gitea-dark"
+gitea_ui_extra_config: ""
+
+# UI - Metadata (ui.meta)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#ui---metadata-uimeta
+gitea_ui_author: "Gitea - Git with a cup of tea"
+gitea_ui_description: "Gitea (Git with a cup of tea) is a painless self-hosted Git service written in Go:"
+gitea_ui_keywords: "go,git,self-hosted,gitea"
+gitea_ui_meta_extra_config: ""
+
+# Server (server)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#server-server
+gitea_protocol: "http"
+# The role refuses a non-HTTPS root URL, and a non-loopback plain-HTTP listener,
+# unless this is set to true.
+gitea_allow_insecure_http: false
+gitea_http_domain: "{{ gitea_fqdn }}"
+# The address people use to reach Gitea, e.g. https://git.example.internal/
+gitea_root_url: "https://{{ gitea_fqdn }}/"
+gitea_http_listen: "127.0.0.1"
+gitea_http_port: "3000"
+gitea_start_ssh: true
+gitea_ssh_domain: "{{ gitea_fqdn }}"
+gitea_ssh_port: "2222"
+# Address of the built-in SSH server. Loopback by default; set it to the
+# address git clients should reach, for example a private or VPN interface:
+#   gitea_ssh_listen: "{{ ansible_facts['eth1']['ipv4']['address'] }}"
+gitea_ssh_listen: "127.0.0.1"
+# Algorithms offered by the built-in SSH server (no SHA-1 based entries).
+gitea_ssh_server_ciphers: "chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr"
+gitea_ssh_server_key_exchanges: "curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group14-sha256"
+gitea_ssh_server_macs: "hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,hmac-sha2-512"
+gitea_offline_mode: true
+gitea_landing_page: "home"
+gitea_lfs_server_enabled: false
+gitea_lfs_jwt_secret: ""
+gitea_redirect_other_port: false
+gitea_port_to_redirect: "80"
+gitea_enable_tls_certs: false
+gitea_tls_cert_file: "https/cert.pem"
+gitea_tls_key_file: "https/key.pem"
+gitea_enable_acme: false
+gitea_acme_url: ""
+gitea_acme_accepttos: false
+gitea_acme_directory: "https"
+gitea_acme_email: ""
+gitea_acme_ca_root: ""
+gitea_server_extra_config: ""
+
+# Database (database)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#database-database
+gitea_db_type: "sqlite3"
+# The settings below are only used when gitea_db_type is not sqlite3. In that
+# case a password is required and TLS to the database is on by default.
+gitea_db_host: "127.0.0.1:3306"
+gitea_db_name: "gitea"
+gitea_db_user: "gitea"
+gitea_db_password: ""
+gitea_db_ssl: "{{ 'true' if gitea_db_type == 'mysql' else 'require' }}"
+gitea_db_path: "{{ gitea_home }}/data/gitea.db"
+gitea_db_log_sql: false
+gitea_database_extra_config: ""
+
+# Indexer (indexer)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#indexer-indexer
+gitea_repo_indexer_enabled: false
+gitea_repo_indexer_include: ""
+gitea_repo_indexer_exclude: ""
+gitea_repo_exclude_vendored: true
+gitea_repo_indexer_max_file_size: "1048576"
+gitea_indexer_extra_config: ""
+gitea_issue_indexer_type: bleve
+gitea_issue_indexer_conn_str: ""
+gitea_queue_issue_indexer_extra_config: ""
+
+# Security (security)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#security-security
+gitea_secret_key: ""
+gitea_disable_git_hooks: true
+gitea_disable_webhooks: false
+gitea_internal_token: ""
+# Reject passwords found in known breaches (needs outbound HTTPS to
+# api.pwnedpasswords.com; only a hash prefix is sent).
+gitea_password_check_pwn: true
+gitea_min_password_length: 12
+gitea_password_complexity: "lower,upper,digit"
+gitea_security_extra_config: ""
+
+# Service (service)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#service-service
+gitea_disable_registration: false
+gitea_register_email_confirm: false
+# New accounts stay inactive until an administrator approves them.
+gitea_register_manual_confirm: true
+gitea_require_signin: true
+gitea_default_keep_mail_private: true
+gitea_enable_captcha: true
+gitea_show_registration_button: true
+gitea_only_allow_external_registration: false
+gitea_enable_notify_mail: false
+gitea_auto_watch_new_repos: true
+gitea_auto_watch_on_changes: false
+gitea_default_allow_create_organization: false
+gitea_default_user_is_restricted: false
+gitea_email_domain_allowlist: ""
+gitea_default_user_visibility: public
+gitea_default_org_visibility: public
+gitea_allow_only_internal_registration: false
+gitea_allow_only_external_registration: false
+gitea_show_milestones_dashboard_page: true
+gitea_service_extra_config: ""
+
+# Mailer [mailer]
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#mailer-mailer
+gitea_mailer_enabled: false
+gitea_mailer_protocol: "dummy"
+gitea_mailer_smtp_addr: ""
+gitea_mailer_smtp_port: ""
+gitea_mailer_use_client_cert: false
+gitea_mailer_client_cert_file: ""
+gitea_mailer_client_key_file: ""
+gitea_mailer_force_trust_server_cert: false
+gitea_mailer_user: ""
+gitea_mailer_password: ""
+gitea_mailer_enable_helo: true
+gitea_mailer_from: "noreply@{{ gitea_http_domain }}"
+gitea_subject_prefix: ""
+gitea_mailer_send_as_plaintext: false
+gitea_mailer_extra_config: ""
+
+# Session (session)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#session-session
+gitea_session_provider: "file"
+gitea_session_provider_config: "{{ gitea_home }}/data/sessions"
+gitea_session_cookie_secure: true
+gitea_session_extra_config: ""
+
+# Picture (picture)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#picture-picture
+gitea_picture_extra_config: ""
+
+# Issue and pull request attachments (attachment)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#issue-and-pull-request-attachments-attachment
+gitea_attachment_enabled: true
+gitea_attachment_types: ".csv,.docx,.fodg,.fodp,.fods,.fodt,.gif,.gz,.jpeg,.jpg,.log,.md,.mov,.mp4,.odf,.odg,.odp,.ods,.odt,.patch,.pdf,.png,.pptx,.svg,.tgz,.txt,.webm,.xls,.xlsx,.zip"
+gitea_attachment_max_size: 4
+gitea_attachment_extra_config: ""
+
+# Log (log)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#log-log
+gitea_log_systemd: false
+gitea_log_level: "Warn"
+gitea_log_extra_config: ""
+
+# Metrics (metrics)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#metrics-metrics
+gitea_metrics_enabled: false
+gitea_metrics_token: ""
+gitea_metrics_extra_config: ""
+
+# OAuth2 (oauth2)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#oauth2-oauth2
+gitea_oauth2_enabled: true
+gitea_oauth2_jwt_secret: ""
+gitea_oauth2_extra_config: ""
+
+# Federation (federation)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#federation-federation
+gitea_federation_enabled: false
+gitea_federation_share_user_stats: false
+gitea_federation_extra_config: ""
+
+# Packages (packages)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#packages-packages
+gitea_packages_enabled: true
+gitea_packages_extra_config: ""
+
+# LFS (lfs)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#lfs-lfs
+gitea_lfs_storage_type: "local"
+gitea_lfs_serve_direct: false
+gitea_lfs_content_path: "{{ gitea_home }}/data/lfs"
+gitea_lfs_extra_config: ""
+
+# Actions (actions)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#actions-actions
+gitea_actions_enabled: false
+gitea_actions_default_actions_url: github
+gitea_actions_extra_config: ""
+
+# Other (other)
+# -> https://docs.gitea.io/en-us/config-cheat-sheet/#other-other
+gitea_other_show_footer_version: false
+gitea_other_show_footer_template_load_time: true
+gitea_other_enable_sitemap: true
+gitea_other_enable_feed: true
+
+# API (api)
+gitea_api_enable_swagger: false
+gitea_api_extra_config: ""
+
+# additional gitea config
+gitea_extra_config: ""
+
+# fail2ban
+gitea_fail2ban_enabled: false
+gitea_fail2ban_jail_maxretry: "10"
+gitea_fail2ban_jail_findtime: "3600"
+gitea_fail2ban_jail_bantime: "900"
+gitea_fail2ban_jail_action: "iptables-allports"
+
+# gitea custom directory
+gitea_custom: "{{ gitea_home }}/custom"
+
+# systemd hardening
+gitea_systemd_hardening_enable: true
+# Units Gitea should start after (and pull in), for example
+# the unit that brings up a VPN interface it listens on.
+gitea_systemd_after: []
+# When not empty, the service may only exchange network traffic with these
+# peers (systemd IPAddressAllow syntax), e.g. ["localhost", "10.0.0.0/24"].
+# This also blocks outbound mirrors, webhooks, mail and the breached-password
+# check unless their addresses are listed. Needs gitea_systemd_hardening_enable.
+gitea_systemd_ip_allow: []
+gitea_cgroups_restriction_enable: true

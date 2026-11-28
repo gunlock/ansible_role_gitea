@@ -1,0 +1,9 @@
+---
+- name: "Create directory {{ _gitea_dir.path }}"
+  become: true
+  ansible.builtin.file:
+    path: "{{ _gitea_dir.path }}"
+    state: directory
+    owner: "{{ _gitea_dir.owner | default(gitea_user) }}"
+    group: "{{ _gitea_dir.group | default(gitea_group) }}"
+    mode: "{{ _gitea_dir.mode | default('0750') }}"

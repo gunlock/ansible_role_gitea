@@ -1,0 +1,52 @@
+---
+- name: Get service facts
+  ansible.builtin.service_facts:
+
+- name: Backup block
+  when:
+    - ansible_facts.services["gitea.service"] is defined
+    - ansible_facts.services["gitea.service"].state == "running"
+    - gitea_installed_version != gitea_version_target
+  block:
+    - name: Stopping gitea before upgrade
+      become: true
+      ansible.builtin.systemd_service:
+        name: "gitea.service"
+        state: "stopped"
+      when: ansible_service_mgr == "systemd"
+
+    - name: "Create backup directory"
+      become: true
+      ansible.builtin.file:
+        path: "{{ gitea_backup_location }}"
+        state: "directory"
+        owner: "{{ gitea_user }}"
+        group: "{{ gitea_group }}"
+        mode: "u=rwx,g=rx,o="
+
+    - name: Backing up gitea before upgrade
+      become: true
+      ansible.builtin.command:
+        argv:
+          - "{{ gitea_executable_path }}"
+          - dump
+          - "--config"
+          - "{{ gitea_configuration_path }}/gitea.ini"
+          - "--work-path"
+          - "{{ gitea_home }}"
+          - "--custom-path"
+          - "{{ gitea_custom }}"
+        chdir: "{{ gitea_backup_location }}"
+      become_user: "{{ gitea_user }}"
+      changed_when: true
+  rescue:
+    - name: Starting gitea because backup failed
+      become: true
+      ansible.builtin.systemd_service:
+        name: "gitea.service"
+        state: "started"
+      when: ansible_service_mgr == "systemd"
+
+    - name: Print updating error and cancel
+      ansible.builtin.fail:
+        msg: "failed to backup gitea"

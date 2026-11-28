@@ -1,0 +1,70 @@
+---
+- name: Validate requested gitea version
+  ansible.builtin.assert:
+    that:
+      - gitea_version is string
+      - >-
+        gitea_version is match('^[0-9]+\.[0-9]+\.[0-9]+$')
+        or (gitea_version == 'latest' and gitea_allow_latest | bool)
+    fail_msg: >-
+      Set 'gitea_version' to an exact release such as "28.4.0".
+      'latest' is only accepted together with 'gitea_allow_latest: true'.
+    quiet: true
+
+- name: Check gitea installed version
+  ansible.builtin.command:
+    argv:
+      - "{{ gitea_executable_path }}"
+      - "--version"
+  register: gitea_active_version
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Set fact installed gitea version
+  ansible.builtin.set_fact:
+    gitea_installed_version: >-
+      {{ (gitea_active_version.stdout | default('')
+          | regex_search('version ([0-9]+\.[0-9]+\.[0-9]+)', '\1')
+          | default([''], true)) | first }}
+
+- name: Determine 'latest' version release
+  when: gitea_version == "latest"
+  block:
+    - name: Get latest gitea release metadata
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/go-gitea/gitea/releases/latest
+        return_content: true
+      register: gitea_remote_metadata
+      become: false
+      check_mode: false
+
+    - name: Set gitea version target (latest)
+      ansible.builtin.set_fact:
+        gitea_version_target: "{{ gitea_remote_metadata.json.tag_name | regex_replace('^v', '') }}"
+
+    - name: Validate the version reported as latest
+      ansible.builtin.assert:
+        that:
+          - gitea_version_target is match('^[0-9]+\.[0-9]+\.[0-9]+$')
+        fail_msg: "Unexpected version string returned for the latest release."
+        quiet: true
+
+- name: Set gitea version target
+  ansible.builtin.set_fact:
+    gitea_version_target: "{{ gitea_version }}"
+  when: gitea_version != "latest"
+
+- name: Refuse to downgrade gitea
+  ansible.builtin.assert:
+    that:
+      - gitea_version_target is version(gitea_installed_version, '>=')
+    fail_msg: >-
+      Gitea {{ gitea_installed_version }} is installed and {{ gitea_version_target }} was requested.
+      Gitea does not support downgrades.
+    quiet: true
+  when: gitea_installed_version | length > 0
+
+- name: Generate gitea download URL
+  ansible.builtin.set_fact:
+    gitea_dl_url: "https://github.com/go-gitea/gitea/releases/download/v{{ gitea_version_target }}/gitea-{{ gitea_version_target }}-linux-{{ gitea_arch }}"

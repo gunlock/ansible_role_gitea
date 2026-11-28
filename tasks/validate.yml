@@ -1,0 +1,52 @@
+---
+- name: Validate web exposure settings
+  ansible.builtin.assert:
+    that:
+      - >-
+        gitea_allow_insecure_http | bool
+        or gitea_root_url is match('^https://')
+      - >-
+        gitea_allow_insecure_http | bool
+        or gitea_protocol != 'http'
+        or gitea_http_listen in ['127.0.0.1', '::1', 'localhost']
+    fail_msg: >-
+      Refusing an insecure web configuration: 'gitea_root_url' must start with https://, and with
+      'gitea_protocol: http' Gitea must listen on loopback ('gitea_http_listen') behind something that
+      terminates TLS. Set 'gitea_allow_insecure_http: true' to override.
+    quiet: true
+
+- name: Validate database settings
+  ansible.builtin.assert:
+    that:
+      - gitea_db_password | string | length > 0
+      - gitea_db_name | string | length > 0
+      - gitea_db_user | string | length > 0
+    fail_msg: "With 'gitea_db_type: {{ gitea_db_type }}' you must set gitea_db_name, gitea_db_user and gitea_db_password."
+    quiet: true
+  when: gitea_db_type != 'sqlite3'
+
+- name: Validate registration settings
+  ansible.builtin.assert:
+    that:
+      - not (gitea_register_manual_confirm | bool and gitea_register_email_confirm | bool)
+    fail_msg: >-
+      To approve registrations manually, 'gitea_register_email_confirm' must be false
+      and 'gitea_register_manual_confirm' true.
+    quiet: true
+
+- name: Validate gitea_users entries
+  ansible.builtin.assert:
+    that:
+      - user.name is defined and user.name | string | length > 0
+      - user.state | default('present') in ['present', 'absent']
+      - >-
+        user.state | default('present') == 'absent'
+        or (user.password is defined and user.password | string | length > 0
+            and user.email is defined and user.email | string | length > 0)
+    fail_msg: "Each entry in 'gitea_users' needs a name, and a password and email unless its state is 'absent'."
+    quiet: true
+  loop: "{{ gitea_users }}"
+  loop_control:
+    loop_var: user
+    label: "user={{ user.name | default('?') }}"
+  no_log: "{{ gitea_no_log | bool }}"

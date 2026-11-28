@@ -1,0 +1,139 @@
+---
+# Covers the variables that affect what is installed, what is exposed and what
+# is secret. Checks that involve more than one variable are in tasks/validate.yml.
+argument_specs:
+  main:
+    short_description: Install and configure a hardened Gitea server.
+    options:
+      gitea_version:
+        type: str
+        description: Exact Gitea release to install, for example C(28.4.0).
+      gitea_allow_latest:
+        type: bool
+        default: false
+        description: Accept C(gitea_version=latest).
+      gitea_gpg_key_file:
+        type: str
+        default: gitea-release-key.asc
+        description: Armored public key that release signatures are verified against.
+      gitea_no_log:
+        type: bool
+        default: true
+        description: Hide secrets and passwords from Ansible output.
+      gitea_user:
+        type: str
+        default: gitea
+        description: System account that runs Gitea.
+      gitea_group:
+        type: str
+        default: gitea
+        description: Primary group of the system account.
+      gitea_protocol:
+        type: str
+        default: http
+        choices: [http, https, "http+unix", fcgi, "fcgi+unix"]
+        description: Protocol of the web listener.
+      gitea_http_listen:
+        type: str
+        default: 127.0.0.1
+        description: Address of the web listener.
+      gitea_root_url:
+        type: str
+        description: Public URL of the instance. Must start with C(https://).
+      gitea_allow_insecure_http:
+        type: bool
+        default: false
+        description: Allow a non-HTTPS root URL or a non-loopback plain-HTTP listener.
+      gitea_start_ssh:
+        type: bool
+        default: true
+        description: Run the built-in SSH server.
+      gitea_ssh_listen:
+        type: str
+        default: 127.0.0.1
+        description: Address of the built-in SSH server.
+      gitea_disable_http_git:
+        type: bool
+        default: true
+        description: Disable git over HTTP(S).
+      gitea_systemd_after:
+        type: list
+        elements: str
+        default: []
+        description: Units the Gitea service is ordered after and pulls in.
+      gitea_systemd_ip_allow:
+        type: list
+        elements: str
+        default: []
+        description: Peers the service may exchange network traffic with. Empty means unrestricted.
+      gitea_db_type:
+        type: str
+        default: sqlite3
+        choices: [sqlite3, mysql, postgres, mssql]
+        description: Database type.
+      gitea_db_password:
+        type: str
+        no_log: true
+        description: Database password. Required unless the type is C(sqlite3).
+      gitea_secret_key:
+        type: str
+        no_log: true
+        description: Global secret key. Generated when empty.
+      gitea_internal_token:
+        type: str
+        no_log: true
+        description: Internal API token. Generated when empty.
+      gitea_oauth2_jwt_secret:
+        type: str
+        no_log: true
+        description: OAuth2 JWT secret. Generated when empty.
+      gitea_lfs_jwt_secret:
+        type: str
+        no_log: true
+        description: LFS JWT secret. Generated when empty.
+      gitea_mailer_password:
+        type: str
+        no_log: true
+        description: SMTP password.
+      gitea_metrics_token:
+        type: str
+        no_log: true
+        description: Bearer token protecting the metrics endpoint.
+      gitea_disable_registration:
+        type: bool
+        default: false
+        description: Disable self-registration.
+      gitea_register_manual_confirm:
+        type: bool
+        default: true
+        description: New accounts need approval by an administrator.
+      gitea_users:
+        type: list
+        elements: dict
+        default: []
+        description: Accounts to create or remove with the Gitea command line.
+        options:
+          name:
+            type: str
+            required: true
+            description: Username.
+          password:
+            type: str
+            no_log: true
+            description: Initial password.
+          email:
+            type: str
+            description: Email address.
+          admin:
+            type: bool
+            default: false
+            description: Make the account an administrator.
+          must_change_password:
+            type: bool
+            default: true
+            description: Force a password change at first login.
+          state:
+            type: str
+            default: present
+            choices: [present, absent]
+            description: Whether the account should exist.

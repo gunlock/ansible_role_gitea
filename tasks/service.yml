@@ -1,0 +1,35 @@
+---
+- name: Service gitea
+  become: true
+  ansible.builtin.systemd_service:
+    name: gitea
+    state: started
+    enabled: true
+  when: ansible_facts['service_mgr'] == "systemd"
+
+- name: List gitea administrators
+  become: true
+  become_user: "{{ gitea_user }}"
+  ansible.builtin.command:
+    argv:
+      - "{{ gitea_executable_path }}"
+      - "--config"
+      - "{{ gitea_configuration_path }}/gitea.ini"
+      - admin
+      - user
+      - list
+      - "--admin"
+  register: _gitea_admins
+  changed_when: false
+  when: not gitea_disable_registration | bool
+
+- name: Require an administrator while registration is open
+  ansible.builtin.assert:
+    that:
+      - _gitea_admins.stdout_lines | length > 1
+    fail_msg: >-
+      Registration is enabled but no administrator account exists, so the first person to sign up
+      would become the administrator. Add an entry with 'admin: true' to 'gitea_users', or set
+      'gitea_disable_registration: true'.
+    quiet: true
+  when: not gitea_disable_registration | bool

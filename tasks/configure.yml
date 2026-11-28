@@ -1,0 +1,12 @@
+---
+- name: "Configure gitea"
+  become: true
+  ansible.builtin.template:
+    src: "templates/gitea.ini.j2"
+    dest: "{{ gitea_configuration_path }}/gitea.ini"
+    owner: root
+    group: "{{ gitea_group }}"
+    mode: "0640"
+  # The rendered file can contain database and mailer passwords.
+  diff: false
+  notify: "systemctl restart gitea"

@@ -1,0 +1,54 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# Linux
+*~
+.directory
+.Trash-*
+.nfs*
+.fuse_hidden*
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*.bak
+*.orig
+
+# Ansible
+*.retry
+.ansible/
+.cache/
+.molecule/
+collections/ansible_collections/
+roles/external/
+fact_cache/
+*.log
+
+# Ansible Vault password files and other secrets (never commit these)
+.vault_pass*
+*.vault-password
+vault-password*
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Python (linters, molecule, virtualenvs)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.tox/

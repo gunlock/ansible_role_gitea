@@ -1,0 +1,3 @@
+---
+# The role itself uses only ansible.builtin modules.
+collections: []

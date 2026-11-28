@@ -1,0 +1,19 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    gitea_version: "28.4.0"
+    gitea_root_url: "https://gitea.example.invalid/"
+    gitea_users:
+      - name: molecule-admin
+        # Random throwaway password, generated on each evaluation and stored nowhere.
+        # The suffix guarantees the upper/lower/digit classes the role requires.
+        password: "{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}aA1"
+        email: "admin@example.invalid"
+        admin: true
+        must_change_password: false
+        state: present
+  roles:
+    - role: ansible_role_gitea

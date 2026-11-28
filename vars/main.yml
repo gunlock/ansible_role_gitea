@@ -1,0 +1,22 @@
+---
+gitea_go_arch_map:
+  i386: "386"
+  x86_64: "amd64"
+  aarch64: "arm64"
+  armv7l: "arm-6"
+  armv6l: "arm-6"
+  armv5l: "arm-5"
+
+gitea_arch: "{{ gitea_go_arch_map[ansible_facts['architecture']] | default(ansible_facts['architecture']) }}"
+gitea_filename: "gitea-{{ gitea_version_target }}.linux-{{ gitea_arch }}"
+
+gitea_variables:
+  files:
+    - "{{ ansible_facts['distribution'] | lower }}-{{ ansible_facts['distribution_version'] | lower }}.yml"
+    - "{{ ansible_facts['distribution'] | lower }}-{{ ansible_facts['distribution_major_version'] | lower }}.yml"
+    - "{{ ansible_facts['os_family'] | lower }}-{{ ansible_facts['distribution_major_version'] | lower }}.yml"
+    - "{{ ansible_facts['distribution'] | lower }}.yml"
+    - "{{ ansible_facts['os_family'] | lower }}.yml"
+    - "os_fallback_defaults.yml"
+  paths:
+    - "vars"

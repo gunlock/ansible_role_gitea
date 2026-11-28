@@ -1,0 +1,6 @@
+---
+warn_list:
+  - experimental
+exclude_paths:
+  - .venv/
+  - .ansible/

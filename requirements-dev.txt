@@ -1,0 +1,7 @@
+# Development and test tooling (not needed to run the role).
+# python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+ansible-core==2.22.0
+ansible-lint==26.11.1
+yamllint==1.38.0
+molecule==26.11.1
+molecule-plugins[docker]==26.11.0

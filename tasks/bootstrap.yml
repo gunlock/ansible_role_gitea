@@ -1,0 +1,35 @@
+---
+- name: Collect service state
+  ansible.builtin.service_facts:
+
+- name: Set fact gitea service is running
+  ansible.builtin.set_fact:
+    _gitea_running: "{{ (ansible_facts.services['gitea.service'] | default({})).state | default('') == 'running' }}"
+
+# Creates or upgrades the database schema so that accounts can be created with
+# the command line while the web service is still stopped.
+- name: Initialise the gitea database
+  become: true
+  become_user: "{{ gitea_user }}"
+  ansible.builtin.command:
+    argv:
+      - "{{ gitea_executable_path }}"
+      - "--config"
+      - "{{ gitea_configuration_path }}/gitea.ini"
+      - "--work-path"
+      - "{{ gitea_home }}"
+      - "--custom-path"
+      - "{{ gitea_custom }}"
+      - migrate
+  changed_when: true
+  when: not _gitea_running
+
+- name: Restrict access to the SQLite database file
+  become: true
+  ansible.builtin.file:
+    path: "{{ gitea_db_path }}"
+    state: file
+    owner: "{{ gitea_user }}"
+    group: "{{ gitea_group }}"
+    mode: "0600"
+  when: gitea_db_type == 'sqlite3'

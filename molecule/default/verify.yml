@@ -1,0 +1,125 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Collect service state
+      ansible.builtin.service_facts:
+
+    - name: Gitea service is running
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['gitea.service'].state == 'running'
+
+    - name: Web interface answers on loopback
+      ansible.builtin.uri:
+        url: http://127.0.0.1:3000/user/login
+        status_code: 200
+      register: _web
+      retries: 10
+      delay: 3
+      until: _web.status == 200
+
+    - name: Collect listening sockets
+      ansible.builtin.command: ss -Hltnp
+      register: _listeners
+      changed_when: false
+
+    - name: Gitea listens on loopback only
+      ansible.builtin.assert:
+        that:
+          - _gitea_sockets | length >= 2
+          - _gitea_sockets | reject('search', '\s(127\.0\.0\.1|\[::1\]):\d+\s') | list | length == 0
+        fail_msg: "Unexpected listeners: {{ _gitea_sockets }}"
+      vars:
+        _gitea_sockets: "{{ _listeners.stdout_lines | select('search', 'gitea') | list }}"
+
+    - name: Collect ownership and modes
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/gitea
+        - /etc/gitea/gitea.ini
+        - /etc/gitea/gitea_secret_key
+        - /etc/gitea/gitea_internal_token
+        - /etc/gitea/gitea_oauth_jwt_secret
+        - /etc/gitea/gitea_lfs_jwt_secret
+        - /var/lib/gitea
+        - /var/lib/gitea/repos
+        - /var/lib/gitea/data/gitea.db
+        - /usr/local/bin/gitea
+      register: _stat
+
+    - name: Ownership and modes are as intended
+      ansible.builtin.assert:
+        that:
+          - _by_path['/etc/gitea'].pw_name == 'root' and _by_path['/etc/gitea'].mode == '0750'
+          - _by_path['/etc/gitea/gitea.ini'].pw_name == 'root' and _by_path['/etc/gitea/gitea.ini'].mode == '0640'
+          - _by_path['/etc/gitea/gitea_secret_key'].pw_name == 'root' and _by_path['/etc/gitea/gitea_secret_key'].mode == '0640'
+          - _by_path['/etc/gitea/gitea_internal_token'].mode == '0640'
+          - _by_path['/etc/gitea/gitea_oauth_jwt_secret'].mode == '0640'
+          - _by_path['/etc/gitea/gitea_lfs_jwt_secret'].mode == '0640'
+          - _by_path['/var/lib/gitea'].pw_name == 'gitea' and _by_path['/var/lib/gitea'].mode == '0750'
+          - _by_path['/var/lib/gitea/repos'].mode == '0750'
+          - _by_path['/var/lib/gitea/data/gitea.db'].mode == '0600'
+          - _by_path['/usr/local/bin/gitea'].pw_name == 'root' and _by_path['/usr/local/bin/gitea'].mode == '0755'
+      vars:
+        _by_path: "{{ dict(_stat.results | map(attribute='item') | zip(_stat.results | map(attribute='stat'))) }}"
+
+    - name: Read the rendered configuration
+      ansible.builtin.slurp:
+        src: /etc/gitea/gitea.ini
+      register: _ini
+
+    - name: Configuration holds no inline secrets and keeps the safe defaults
+      ansible.builtin.assert:
+        that:
+          - _text is not search('(?m)^(SECRET_KEY|INTERNAL_TOKEN|JWT_SECRET|LFS_JWT_SECRET)\s*=')
+          - _text is not search('(?m)^PASSWD\s*=')
+          - _text is search('(?m)^SECRET_KEY_URI = file:/etc/gitea/gitea_secret_key$')
+          - _text is search('(?m)^INSTALL_LOCK = true$')
+          - _text is search('(?m)^REGISTER_MANUAL_CONFIRM = true$')
+          - _text is search('(?m)^DISABLE_HTTP_GIT = true$')
+          - _text is search('(?m)^COOKIE_SECURE = true$')
+          - _text is search('(?m)^SSH_LISTEN_HOST = 127\.0\.0\.1$')
+      vars:
+        _text: "{{ _ini.content | b64decode }}"
+
+    - name: List administrators
+      become: true
+      become_user: gitea
+      ansible.builtin.command:
+        argv: [/usr/local/bin/gitea, --config, /etc/gitea/gitea.ini, admin, user, list, --admin]
+      register: _admins
+      changed_when: false
+
+    - name: The administrator from gitea_users exists
+      ansible.builtin.assert:
+        that:
+          - _admins.stdout is search('molecule-admin')
+
+    - name: Collect unit properties
+      ansible.builtin.command: systemctl show gitea -p ProtectSystem -p NoNewPrivileges -p ReadOnlyPaths -p User  # noqa: command-instead-of-module
+      register: _unit
+      changed_when: false
+
+    - name: Unit runs sandboxed as the service account
+      ansible.builtin.assert:
+        that:
+          - "'ProtectSystem=strict' in _unit.stdout"
+          - "'NoNewPrivileges=yes' in _unit.stdout"
+          - "'ReadOnlyPaths=/etc/gitea' in _unit.stdout"
+          - "'User=gitea' in _unit.stdout"
+
+    - name: No install leftovers in shared temporary directories
+      ansible.builtin.find:
+        paths: [/tmp, /var/tmp]
+        patterns: ["gitea-*"]
+        file_type: any
+      register: _leftovers
+
+    - name: Assert no install leftovers
+      ansible.builtin.assert:
+        that:
+          - _leftovers.matched == 0

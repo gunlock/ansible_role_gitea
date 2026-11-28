@@ -1,0 +1,17 @@
+{{ ansible_managed | comment }}
+
+[Unit]
+Description=Gitea backup
+StartLimitIntervalSec=0
+Documentation=https://docs.gitea.com/administration/backup-and-restore
+
+[Service]
+Type=oneshot
+User={{ gitea_user }}
+Group={{ gitea_group }}
+UMask=077
+ExecStart={{ gitea_executable_path }} dump --config {{ gitea_configuration_path }}/gitea.ini --work-path {{ gitea_home }} --custom-path {{ gitea_custom }}
+WorkingDirectory={{ gitea_backup_location }}
+
+[Install]
+WantedBy=multi-user.target

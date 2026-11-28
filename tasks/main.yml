@@ -1,0 +1,90 @@
+---
+- name: Validate role input
+  ansible.builtin.include_tasks:
+    file: "validate.yml"
+
+- name: Gather installed packages for checks later on
+  ansible.builtin.package_facts:
+    manager: "auto"
+
+- name: Gather variables for each operating system
+  ansible.builtin.include_vars:
+    file: "{{ lookup('ansible.builtin.first_found', gitea_variables) }}"
+
+- name: Gather versioning information
+  ansible.builtin.include_tasks:
+    file: "set_gitea_version.yml"
+
+- name: Backup gitea before update
+  ansible.builtin.include_tasks:
+    file: "backup.yml"
+  when: gitea_backup_on_upgrade|bool
+
+- name: Create gitea user and group
+  ansible.builtin.include_tasks:
+    file: "create_user.yml"
+
+- name: Install or update gitea
+  ansible.builtin.include_tasks:
+    file: "install_gitea.yml"
+
+# Data directories belong to the service account and are closed to other
+# local users. The configuration directory belongs to root: the service can
+# read its configuration and secrets but cannot rewrite them.
+- name: Create directories
+  ansible.builtin.include_tasks:
+    file: "directory.yml"
+  loop:
+    - path: "{{ gitea_user_home }}"
+    - path: "{{ gitea_home }}"
+    - path: "{{ gitea_home }}/data"
+    - path: "{{ gitea_custom }}"
+    - path: "{{ gitea_custom }}/https"
+    - path: "{{ gitea_custom }}/mailer"
+    - path: "{{ gitea_home }}/indexers"
+    - path: "{{ gitea_home }}/log"
+    - path: "{{ gitea_repository_root }}"
+    - path: "{{ gitea_configuration_path }}"
+      owner: root
+  loop_control:
+    loop_var: _gitea_dir
+    label: "{{ _gitea_dir.path }}"
+
+- name: Setup gitea systemd service
+  ansible.builtin.include_tasks:
+    file: "install_systemd.yml"
+  when: ansible_service_mgr == "systemd"
+
+- name: Create or update gitea secret files
+  ansible.builtin.include_tasks:
+    file: "secrets.yml"
+
+- name: Configure gitea
+  ansible.builtin.include_tasks:
+    file: "configure.yml"
+
+# Accounts are created before the service is first started. Gitea makes the
+# first account an administrator, so that account must not be left for
+# whoever reaches the sign-up page first.
+- name: Prepare the database before the first start
+  ansible.builtin.include_tasks:
+    file: "bootstrap.yml"
+
+- name: Optionally create local Users on git instance
+  ansible.builtin.include_tasks:
+    file: "local_git_users.yml"
+  when: gitea_users | length > 0
+
+- name: Start gitea and check for an administrator
+  ansible.builtin.include_tasks:
+    file: "service.yml"
+
+- name: Deploy optional fail2ban rules
+  ansible.builtin.include_tasks:
+    file: "fail2ban.yml"
+  when: gitea_fail2ban_enabled | bool
+
+- name: Optionally scheduled backup
+  ansible.builtin.import_tasks:
+    file: 'backup-scheduled.yml'
+  when: gitea_backup_scheduled | bool
